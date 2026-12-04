@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-
+import authRoutes from "./modules/auth/auth.routes";
 import webhookRoutes from "./routes/webhook.routes";
 import { AppError } from "./errors/app-error";
 import { errorHandler } from "./middleware/error-handler";
@@ -13,7 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/webhooks", webhookRoutes);
-
+app.use("/api/auth", authRoutes);
 app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
