@@ -25,7 +25,54 @@ interface UserRecord {
 interface MembershipRecord {
   id: string;
 }
+export interface UserAuthRecord {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+}
 
+export interface ActiveMembershipRecord {
+  id: string;
+  role: "org_admin" | "manager" | "agent";
+  organization_id: string;
+  organization_name: string;
+  organization_slug: string;
+}
+
+export const findUserByEmail = async (
+  email: string,
+): Promise<UserAuthRecord | undefined> => {
+  return database("users")
+    .select("id", "name", "email", "password_hash")
+    .whereRaw("LOWER(email) = ?", [email])
+    .first();
+};
+
+export const findActiveMembership = async (
+  userId: string,
+  organizationId: string,
+): Promise<ActiveMembershipRecord | undefined> => {
+  return database("organization_members as membership")
+    .join(
+      "organizations as organization",
+      "membership.organization_id",
+      "organization.id",
+    )
+    .select(
+      "membership.id",
+      "membership.role",
+      "organization.id as organization_id",
+      "organization.name as organization_name",
+      "organization.slug as organization_slug",
+    )
+    .where({
+      "membership.user_id": userId,
+      "membership.organization_id": organizationId,
+      "membership.status": "active",
+    })
+    .first();
+};
 const createOrganizationSlug = (name: string): string => {
   const base = name
     .normalize("NFKD")
